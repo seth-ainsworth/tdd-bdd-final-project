@@ -165,14 +165,33 @@ class TestProductModel(unittest.TestCase):
         for product in found:
             self.assertEqual(product.name, product_name)
 
-    def test_find_a_product_by_category():
+    def test_find_product_by_availability(self):
+        for _ in range(10):
+            product = ProductFactory()
+            product.create()
+        products = Product.all()
+        product_availability = products[0].available
+        count = len([product for product in products if product.availab == product_availability])
+        found = Product.find_by_available(available)
+        self.assertEqual(found.count(), count)
+        for product in found:
+            self.assertEqual(product.available, product_availability)
+
+    def test_find_a_product_by_category(self):
         """It should find products by category"""
         for _ in range(10):
             product = ProductFactory()
             product.create()
         products = Product.all()
         product_category = products[0].category
-        
+        count = len([product for product in products if product.category == product_category])
+        found = Product.find_by_category(product_category)
+        self.assertEqual(found.count(), count)
+        for product in found:
+            self.assertEqual(product.category, product_category)
+
+
+
 
 
 
