@@ -210,16 +210,18 @@ class TestProductModel(unittest.TestCase):
         found = Product.find_by_price(product_price)
         self.assertEqual(found.count(), count)
         for product in found:
-            self.assertEqual(product.price, product_price)    
+            self.assertEqual(product.price, product_price)
 
     def test_decimal_in_find_by_price(self):
+        """It checks if the Decimal feature is working"""
         product = ProductFactory()
         product.create()
         product.price = "12.50"
         product.find_by_price(' "12.50 "')
         self.assertEqual(product.price, '12.50')
 
-    def test_deserialize_missing_attr(self):
+    def test_deserialize_incorrect_attr_type(self):
+        """It checks if the attribute is the correct type"""
         products = ProductFactory()
         products.create()
         data = {
@@ -231,7 +233,8 @@ class TestProductModel(unittest.TestCase):
         }
         self.assertRaises(DataValidationError, products.deserialize, data)
 
-    def test_deserialize_missing_element(self):
+    def test_deserialize_incorrect_attr(self):
+        """It checks for an incorrect attribute"""
         products = ProductFactory()
         products.create()
         data = {
@@ -242,13 +245,3 @@ class TestProductModel(unittest.TestCase):
             "category": "NOT_A_VALID_CATEGORY",
         }
         self.assertRaises(DataValidationError, products.deserialize, data)
-
-
-
-
-
-
-        
-
-
-

@@ -109,6 +109,18 @@ def create_products():
 #
 # PLACE YOUR CODE HERE TO READ A PRODUCT
 #
+@app.route('/products/<product_id>')
+def get_products(product_id):
+    """It gets a product by id"""
+    product = Product.find(product_id)
+
+    app.logger.info("Request to Retrieve a product with id [%s]", product_id)
+
+    if not product:
+        abort(status.HTTP_404_NOT_FOUND, f"Product id '{product_id} not found.")
+
+    return product.serialize(), status.HTTP_200_OK
+
 
 ######################################################################
 # U P D A T E   A   P R O D U C T
