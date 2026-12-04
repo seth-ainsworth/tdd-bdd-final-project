@@ -27,7 +27,7 @@ import os
 import logging
 import unittest
 from decimal import Decimal
-from service.models import Product, Category, db
+from service.models import Product, Category, db, DataValidationError
 from service import app
 from tests.factories import ProductFactory
 
@@ -132,6 +132,14 @@ class TestProductModel(unittest.TestCase):
         self.assertEqual(products[0].id, original_id)
         self.assertEqual(products[0].description, "Updated Description")
 
+    def test_update_a_product_error(self):
+        """It should throw an error"""
+        product = ProductFactory()
+        product.id = None
+        product.create()
+        product.id = None
+        self.assertRaises(DataValidationError, product.update)
+
     def test_delete_a_product(self):
         """It should delete the product"""
         product = ProductFactory()
@@ -166,13 +174,14 @@ class TestProductModel(unittest.TestCase):
             self.assertEqual(product.name, product_name)
 
     def test_find_product_by_availability(self):
+        """It should find products by availability"""
         for _ in range(10):
             product = ProductFactory()
             product.create()
         products = Product.all()
         product_availability = products[0].available
-        count = len([product for product in products if product.availab == product_availability])
-        found = Product.find_by_available(available)
+        count = len([product for product in products if product.available == product_availability])
+        found = Product.find_by_availability(product_availability)
         self.assertEqual(found.count(), count)
         for product in found:
             self.assertEqual(product.available, product_availability)
@@ -190,8 +199,49 @@ class TestProductModel(unittest.TestCase):
         for product in found:
             self.assertEqual(product.category, product_category)
 
+    def test_find_a_product_by_price(self):
+        """It should find products by price"""
+        for _ in range(10):
+            product = ProductFactory()
+            product.create()
+        products = Product.all()
+        product_price = products[0].price
+        count = len([product for product in products if product.price == product_price])
+        found = Product.find_by_price(product_price)
+        self.assertEqual(found.count(), count)
+        for product in found:
+            self.assertEqual(product.price, product_price)    
 
+    def test_decimal_in_find_by_price(self):
+        product = ProductFactory()
+        product.create()
+        product.price = "12.50"
+        product.find_by_price(' "12.50 "')
+        self.assertEqual(product.price, '12.50')
 
+    def test_deserialize_missing_attr(self):
+        products = ProductFactory()
+        products.create()
+        data = {
+            "name": "Hat",
+            "description": "A test hat",
+            "price": "19.99",
+            "available": "True",
+            "category": Category.AUTOMOTIVE,  # Triggers AttributeError in getattr()
+        }
+        self.assertRaises(DataValidationError, products.deserialize, data)
+
+    def test_deserialize_missing_element(self):
+        products = ProductFactory()
+        products.create()
+        data = {
+            "name": "Hat",
+            "description": "A test hat",
+            "price": "19.99",
+            "available": True,
+            "category": "NOT_A_VALID_CATEGORY",
+        }
+        self.assertRaises(DataValidationError, products.deserialize, data)
 
 
 
