@@ -92,6 +92,16 @@ Scenario: Delete a Product
     Then I should see the message "Success"
     And I should not see "Hat" in the results
 
+Scenario: List all products
+    When I visit the "Home Page"
+    And I press the "Clear" button
+    And I press the "Search" button
+    Then I should see the message "Success"
+    And I should see "Hat" in the results
+    And I should see "Shoes" in the results
+    And I should see "Big Mac" in the results
+    And I should see "Sheets" in the results
+
 Scenario: Search by category
     When I visit the "Home Page"
     And I press the "Clear" button
@@ -114,7 +124,7 @@ Scenario: Search by available
     And I should see "Hat" in the results
     And I should see "Sheets" in the results
 
-Scenario: Search by available
+Scenario: Search for product
     When I visit the "Home Page"
     And I set the "Name" to "Hat"
     And I press the "Search" button
