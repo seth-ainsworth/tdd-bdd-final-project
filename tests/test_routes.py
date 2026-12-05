@@ -183,7 +183,7 @@ class TestProductRoutes(TestCase):
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         data = response.get_json()
         self.assertIn("404 Not Found: Product id '0 not found.", data["message"])
-    
+
     def test_update_product(self):
         """It should update the product"""
         test_product = ProductFactory()
@@ -196,7 +196,7 @@ class TestProductRoutes(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         updated_product = response.get_json()
         self.assertEqual(updated_product["description"], "Test description")
-    
+
     def test_delete_product(self):
         """It should delete a product"""
         products = self._create_products(5)
@@ -217,7 +217,7 @@ class TestProductRoutes(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.get_json()
         self.assertEqual(len(data), 5)
-        
+
     def test_query_by_name(self):
         """It should Query Products by name"""
         products = self._create_products(5)
@@ -236,33 +236,33 @@ class TestProductRoutes(TestCase):
         test_category = products[0].category
         found = [product for product in products if product.category == test_category]
         found_count = len(found)
-        logging.debug(f"Found Products {found_count} {found}")
+        logging.debug("Found Products [%d] [%s]", found_count, found)
         response = self.client.get(BASE_URL, query_string=f"category={quote_plus(test_category.name)}")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.get_json()
         self.assertEqual(len(data), found_count)
         for product in data:
             self.assertEqual(product['category'], test_category.name)
-        
+
     def test_query_by_available(self):
         """It should Query Products by availability"""
         products = self._create_products(10)
         found = [product for product in products if product.available is True]
         found_count = len(found)
-        logging.debug(f"Found Products {found_count} {found}")
-        response = self.client.get(BASE_URL, query_string=f"available=true")
+        logging.debug("Found Products [%d] [%s]", found_count, found)
+        response = self.client.get(BASE_URL, query_string="available=true")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.get_json()
         self.assertEqual(len(data), found_count)
         for product in data:
             self.assertEqual(product['available'], True)
 
-
     ######################################################################
     # Utility functions
     ######################################################################
 
     def get_product_count(self):
+
         """save the current number of products"""
         response = self.client.get(BASE_URL)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
