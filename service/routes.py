@@ -20,7 +20,7 @@ Product Store Service with UI
 """
 from flask import jsonify, request, abort
 from flask import url_for  # noqa: F401 pylint: disable=unused-import
-from service.models import Product
+from service.models import Product, Category
 from service.common import status  # HTTP Status Codes
 from . import app
 
@@ -105,7 +105,22 @@ def list_products():
     """Returns a list of Products"""
     app.logger.info("Request to list Products...")
 
-    products = Product.all()
+    products = []
+
+    product_name = request.args.get("name")
+    product_category = request.args.get("category")
+    product_available = request.args.get("available")
+
+    if product_name:
+        products = Product.find_by_name(product_name)
+    elif product_category:
+        category_value = getattr(Category, product_category.upper())
+        products = Product.find_by_category(category_value)
+    elif product_available:
+        products = Product.find_by_availability(product_available)
+    else:
+        products = Product.all()
+
     products_list = [product.serialize() for product in products]
     app.logger.info(f"{len(products_list)} Products returned")
     return products_list, status.HTTP_200_OK

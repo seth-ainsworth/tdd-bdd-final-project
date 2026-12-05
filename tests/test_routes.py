@@ -223,12 +223,40 @@ class TestProductRoutes(TestCase):
         products = self._create_products(5)
         test_name = products[0].name
         name_count = len([product for product in products if product.name == test_name])
-        response = self.client.get(f"{BASE_URL}/{test_name}")
+        response = self.client.get(BASE_URL, query_string=f"name={quote_plus(test_name)}")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.get_json()
         self.assertEqual(len(data), name_count)
         for product in data:
-            self.assertEqualt(product["name"], test_name)
+            self.assertEqual(product["name"], test_name)
+
+    def test_query_by_category(self):
+        """It should Query Products by category"""
+        products = self._create_products(10)
+        test_category = products[0].category
+        found = [product for product in products if product.category == test_category]
+        found_count = len(found)
+        logging.debug(f"Found Products {found_count} {found}")
+        response = self.client.get(BASE_URL, query_string=f"category={quote_plus(test_category.name)}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.get_json()
+        self.assertEqual(len(data), found_count)
+        for product in data:
+            self.assertEqual(product['category'], test_category.name)
+        
+    def test_query_by_available(self):
+        """It should Query Products by availability"""
+        products = self._create_products(10)
+        found = [product for product in products if product.available is True]
+        found_count = len(found)
+        logging.debug(f"Found Products {found_count} {found}")
+        response = self.client.get(BASE_URL, query_string=f"available=true")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.get_json()
+        self.assertEqual(len(data), found_count)
+        for product in data:
+            self.assertEqual(product['available'], True)
+
 
     ######################################################################
     # Utility functions
